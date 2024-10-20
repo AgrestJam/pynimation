@@ -1,4 +1,5 @@
-from utils import variables, defaults, get_message, save_variables, clear_console
+import threading
+from utils import play_sound, variables, defaults, get_message, save_variables, clear_console
 from image_processing import print_image, play_frames
 from PIL import Image
 
@@ -100,11 +101,14 @@ def handle_interval(args):
 
 def handle_play(args = []):
     try:
+        audio_thread = threading.Thread(target=play_sound, args = ('./defaults/globe.mp3',), daemon=True)
+        audio_thread.start()
         if len(args) == 0:
             play_frames()
         elif len(args) == 1:
             for _ in range(int(args[0])):
                 play_frames()
+        return
     except:
         print(get_message('errorUnimplemented'))
 

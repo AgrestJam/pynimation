@@ -1,7 +1,3 @@
-import os
-import sys
-import json
-from PIL import Image
 from command_handler import handle_command
 from utils import clear_console, load_variables, save_variables, get_message, variables
 

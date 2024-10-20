@@ -1,7 +1,8 @@
 import sys
 import time
 from PIL import Image
-from utils import get_message, variables, get_rgb_color, print_timebar, clear_console, hide_cursor, show_cursor, get_frames
+import threading
+from utils import get_message, variables,beep, get_rgb_color, print_timebar, clear_console, hide_cursor, show_cursor, get_frames
 
 def print_image(image=Image.open("defaults/image.png")):
     image = image.convert("RGBA")
@@ -35,6 +36,8 @@ def play_frames(interval=None):
           print_image(Image.open(f"./frames/{f}"))
           print_timebar(i, len(frames))
           frequency = int(variables["min_frequency"] + frequency_step * i)
+          # beep_thread = threading.Thread(target=beep, args=(frequency,))
+          # beep_thread.start()
           time.sleep(float(interval) / 1000)
       show_cursor()
     except KeyboardInterrupt:

@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import platform
+from playsound import playsound
 
 # Define the symbol to use
 supports_unicode_block = True
@@ -71,7 +72,7 @@ def get_rgb_color(r, g, b):
 def clear_color():
     print("\033[0m ", end="")
 
-def beep(frequency=300, duration=200):
+def beep(frequency=300, duration=100):
     if platform.system() == "Windows":
         import winsound
         winsound.Beep(frequency, duration)
@@ -85,6 +86,15 @@ def beep(frequency=300, duration=200):
     else:
         sys.stdout.write("\a")
         sys.stdout.flush()
+
+
+def play_sound(path="./defaults/sound.mp3"):
+    """
+    Plays a sound using playsound library
+
+    :param path: Path to the sound file
+    """
+    playsound(path)
 
 def print_timebar(current, max, width=32):
     percentage = int((current + 1) / max * (width - 2))
