@@ -26,5 +26,6 @@
   "error_value_interval": "Error: 'interval' command expects 1 integer arguments",
   "error_value_show": "Error: 'show' command expects 1 integer argument",
   "error_value_integer": "Error: '{cmd}' command expects type integer arguments",
-  "error_value_float": "Error: '{cmd}' command expects type float arguments"
+  "error_value_float": "Error: '{cmd}' command expects type float arguments",
+  "video_interupt": "Playback interrupted. Returning to menu..."
 }
