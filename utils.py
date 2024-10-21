@@ -3,6 +3,12 @@ import sys
 import json
 import platform
 from playsound import playsound
+import math
+
+# Add these constants
+SCALE = 8
+IMAGE_WIDTH, IMAGE_HEIGHT = 32,32
+TIMEBAR_LENGTH = 30
 
 # Define the symbol to use
 supports_unicode_block = True
@@ -87,16 +93,7 @@ def beep(frequency=300, duration=100):
         sys.stdout.write("\a")
         sys.stdout.flush()
 
-
-def play_sound(path="./defaults/sound.mp3"):
-    """
-    Plays a sound using playsound library
-
-    :param path: Path to the sound file
-    """
-    playsound(path)
-
-def print_timebar(current, max, width=32):
+def print_play_timebar(current, max, width=32):
     percentage = int((current + 1) / max * (width - 2))
     print(f"[{block_char*percentage}{'-' * ((width - 2) - percentage)}] Frame: {current + 1} / {max}")
 
@@ -105,3 +102,25 @@ def get_frames():
     if not frames:
         frames = [".././defaults/image.png"]
     return frames
+
+def format_time(seconds):
+    minutes, seconds = divmod(int(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+def print_timebar(current_time, total_time, fps, avg_fps):
+    progress = current_time / total_time
+    filled_length = int(TIMEBAR_LENGTH * progress)
+    bar = '█' * filled_length + '-' * (TIMEBAR_LENGTH - filled_length)
+    current_time_str = format_time(current_time)
+    total_time_str = format_time(total_time)
+    
+    fps_display = f"FPS: {fps:.2f} | Avg FPS: {avg_fps:.2f}"
+    timebar = f"\n\r[{bar}] {current_time_str} / {total_time_str}\n{fps_display}\033[0m "
+    sys.stdout.write(timebar.center(IMAGE_WIDTH))
+    sys.stdout.flush()
+
+def print_controls():
+    controls = "Press Ctrl+C to stop playback"
+    sys.stdout.write(controls.center(IMAGE_WIDTH))
+    sys.stdout.flush()

@@ -27,5 +27,17 @@
   "error_value_show": "Error: 'show' command expects 1 integer argument",
   "error_value_integer": "Error: '{cmd}' command expects type integer arguments",
   "error_value_float": "Error: '{cmd}' command expects type float arguments",
-  "video_interupt": "Playback interrupted. Returning to menu..."
+  "video_interupt": "Playback interrupted. Returning to menu...",
+  "no_videos_found": "No MP4 files found in the 'video' folder.",
+  "invalid_video_index": "Invalid video index. Please try again.",
+  "invalid_play_video_args": "Invalid arguments for play_video command. Usage: play_video [index]",
+  "available_videos": "Available videos:",
+  "enter_choice": "Enter your choice (number): ",
+  "invalid_choice": "Invalid choice. Please try again.",
+  "loading_video": "Loading video: {title}",
+  "starting_playback": "Starting playback...",
+  "playback_interrupted": "\nPlayback interrupted.",
+  "animation_interrupt": "\nAnimation playback interrupted.",
+  "invalid_play_argument": "Invalid argument for play command. Usage: play [repeat_count | 'video']",
+  "error_play": "An error occurred during playback: {error}"
 }

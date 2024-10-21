@@ -1,9 +1,11 @@
 from command_handler import handle_command
 from utils import clear_console, load_variables, save_variables, get_message, variables
+from video_player import setup_video_player
 
 def main():
     load_variables()
     clear_console()
+    setup_video_player()
 
     while True:
         print(get_message('variables', variables=variables))

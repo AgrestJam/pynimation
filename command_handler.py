@@ -1,7 +1,9 @@
 import threading
-from utils import play_sound, variables, defaults, get_message, save_variables, clear_console
+from utils import variables, defaults, get_message, save_variables, clear_console
 from image_processing import print_image, play_frames
 from PIL import Image
+from video_player import play_video, select_video, play_sound
+import os
 
 def handle_size(args):
     try:
@@ -101,16 +103,71 @@ def handle_interval(args):
 
 def handle_play(args = []):
     try:
-        audio_thread = threading.Thread(target=play_sound, args = ('./defaults/globe.mp3',), daemon=True)
+        audio_file = './defaults/globe.mp3'
+        start_event = threading.Event()
+        stop_event = threading.Event()
+        audio_thread = threading.Thread(target=play_sound, args=(audio_file, start_event, stop_event), daemon=True)
         audio_thread.start()
+        start_event.set()
         if len(args) == 0:
             play_frames()
         elif len(args) == 1:
-            for _ in range(int(args[0])):
-                play_frames()
+            if args[0].lower() == 'video':
+                handle_play_video([])
+            else:
+                try:
+                    repeat_count = int(args[0])
+                    for _ in range(repeat_count):
+                        play_frames()
+                except ValueError:
+                    print(get_message('invalid_play_argument'))
+        else:
+            print(get_message('invalid_play_argument'))
+    except Exception as e:
+        print(get_message('error_play', error=str(e)))
+    finally:
+        stop_event.set()  # Signal the audio thread to stop
+        audio_thread.join()
+
+def handle_play_video(args = []):
+    video_folder = os.path.join(os.getcwd(), 'video')
+    mp4_files = [f for f in os.listdir(video_folder) if f.endswith('.mp4')]
+    
+    if not mp4_files:
+        print(get_message('no_videos_found'))
         return
-    except:
-        print(get_message('errorUnimplemented'))
+
+    if len(args) == 0:
+        selected_video = select_video(mp4_files)
+    elif len(args) == 1:
+        try:
+            index = int(args[0]) - 1
+            if 0 <= index < len(mp4_files):
+                selected_video = mp4_files[index]
+            else:
+                print(get_message('invalid_video_index'))
+                return
+        except ValueError:
+            print(get_message('invalid_video_index'))
+            return
+    else:
+        print(get_message('invalid_play_video_args'))
+        return
+
+    video_path = os.path.join(video_folder, selected_video)
+    play_video(video_path)
+
+def handle_list_videos():
+    video_folder = os.path.join(os.getcwd(), 'video')
+    mp4_files = [f for f in os.listdir(video_folder) if f.endswith('.mp4')]
+    
+    if not mp4_files:
+        print(get_message('no_videos_found'))
+    else:
+        print(get_message('available_videos'))
+        for i, file in enumerate(mp4_files, 1):
+            print(f"{i}. {file}")
+
 
 commands = {
     "size": (1, 2, handle_size),
@@ -125,6 +182,8 @@ commands = {
     "count": (0, handle_count),
     "show": (1, handle_show),
     "interval": (1, handle_interval),
+    "video": (0, 1, handle_play_video),
+    "list_videos": (0, handle_list_videos),
 }
 
 def handle_command(command):
