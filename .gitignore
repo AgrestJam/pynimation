@@ -1,1 +1,9 @@
--e "/video/*\n!/video/\n/frames/*\n!/frames/" 
+# Ignore all files in the video folder
+/video/*
+# Allow the video folder itself
+!/video/
+
+# Ignore all files in the frames folder
+/frames/*
+# Allow the frames folder itself
+!/frames/
