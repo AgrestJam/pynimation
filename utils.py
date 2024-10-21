@@ -7,7 +7,7 @@ import math
 
 # Add these constants
 SCALE = 8
-IMAGE_WIDTH, IMAGE_HEIGHT = 32,32
+IMAGE_WIDTH, IMAGE_HEIGHT = 120,32
 TIMEBAR_LENGTH = 30
 
 # Define the symbol to use
@@ -114,10 +114,14 @@ def print_timebar(current_time, total_time, fps, avg_fps):
     bar = '█' * filled_length + '-' * (TIMEBAR_LENGTH - filled_length)
     current_time_str = format_time(current_time)
     total_time_str = format_time(total_time)
-    
+   
     fps_display = f"FPS: {fps:.2f} | Avg FPS: {avg_fps:.2f}"
-    timebar = f"\n\r[{bar}] {current_time_str} / {total_time_str}\n{fps_display}\033[0m "
-    sys.stdout.write(timebar.center(IMAGE_WIDTH))
+    timebar = f"[{bar}] {current_time_str} / {total_time_str} | {fps_display}"
+    
+    # Center the entire timebar
+    centered_timebar = timebar.center(IMAGE_WIDTH)
+    
+    sys.stdout.write("\n" + centered_timebar + "\n")
     sys.stdout.flush()
 
 def print_controls():

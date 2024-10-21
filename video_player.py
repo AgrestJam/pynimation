@@ -37,9 +37,12 @@ def load_frame(frame):
     img = Image.fromarray(frame).convert('RGB').resize((variables['width'], variables['height']))
     pixels = np.array(img)
     ascii_frame = []
-    for y in range(variables['height']):
+    size = os.get_terminal_size()
+    max_width = size.columns - 2
+    max_height = size.lines - 6
+    for y in range(min(variables['height'], max_height)):
         row = []
-        for x in range(variables['width']):
+        for x in range(min(variables['width'], max_width)):
             r, g, b = pixels[y, x]
             row.append(get_rgb_color(r,g,b))
         
@@ -123,33 +126,29 @@ def play_video(mp4_file):
     frame_queue = Queue(maxsize=100)
     processing_thread = threading.Thread(target=process_frames, args=(video, frame_queue, total_frames), daemon=True)
     processing_thread.start()
-
     audio_file = f"temp_audio_{int(time.time())}.wav"
     video.audio.write_audiofile(audio_file, codec='pcm_s16le', logger=None)
-
     while frame_queue.qsize() < 50 and processing_thread.is_alive():
         time.sleep(0.1)
-
     print(get_message('starting_playback'))
     print_controls()
-
     start_event = threading.Event()
     stop_event = threading.Event()
     audio_thread = threading.Thread(target=play_sound, args=(audio_file, start_event, stop_event))
     audio_thread.start()
-
     frame_duration = video.duration / total_frames
     frame_count = 0
     total_fps_sum = 0
     start_event.set()
-    start_time = time.perf_counter()
-
+    start_time = None  # We'll set this when the first frame is displayed
     try:
         while True:
             frame_data = frame_queue.get()
             if frame_data is None:
                 break
             i, frame = frame_data
+            if start_time is None:
+                start_time = time.perf_counter()  # Start timing when the first frame is displayed
             current_time = time.perf_counter() - start_time
             target_frame = int(current_time / frame_duration)
             if i < target_frame:
@@ -161,7 +160,8 @@ def play_video(mp4_file):
             total_fps_sum += fps
             avg_fps = total_fps_sum / frame_count
             print_timebar(current_time, video.duration, fps, avg_fps)
-            sys.stdout.write('\n')
+           
+            sys.stdout.write(f'{frame_queue.qsize()}\n')
             print_controls()
             sleep_time = (i + 1) * frame_duration - elapsed_time
             if sleep_time > 0:
