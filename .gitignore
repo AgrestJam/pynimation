@@ -1,0 +1,1 @@
+-e "/video/*\n!/video/\n/frames/*\n!/frames/" 
