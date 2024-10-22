@@ -2,8 +2,6 @@ import os
 import sys
 import json
 import platform
-from playsound import playsound
-import math
 
 # Add these constants
 SCALE = 8

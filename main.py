@@ -1,5 +1,5 @@
 from command_handler import handle_command
-from utils import clear_color, clear_console, load_variables, save_variables, get_message, variables
+from utils import clear_color, clear_console, load_variables, get_message, variables
 from video_player import setup_video_player
 
 def main():
@@ -8,7 +8,6 @@ def main():
     setup_video_player()
 
     while True:
-        clear_console()
         clear_color()
         print(get_message('variables', variables=variables))
         user_input = input("Enter command: ").strip()

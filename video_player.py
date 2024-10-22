@@ -3,7 +3,7 @@ import time
 import threading
 from queue import Queue
 import numpy as np
-import moviepy.editor as mp
+from moviepy.editor import *
 import pygame
 import sys
 from PIL import Image
@@ -14,6 +14,7 @@ from utils import (
 
 seek_time = 0
 audio_pos = 0
+processed_frames = 0
 
 def setup_video_player():
     pygame.mixer.init()
@@ -34,7 +35,7 @@ def get_ansi_color(r, g, b):
     return ansi_cache[key]
 
 def load_frame(frame):
-    img = Image.fromarray(frame).convert('RGB').resize((variables['width'], variables['height']))
+    img = Image.fromarray(frame)
     pixels = np.array(img)
     ascii_frame = []
     size = os.get_terminal_size()
@@ -67,6 +68,7 @@ def play_sound(audio_file, start_event, seek_event):
     pygame.mixer.music.stop()
 
 def process_frames(video, frame_queue, total_frames):
+    global processed_frames
     for i, frame in enumerate(video.iter_frames(dtype="uint8")):
         ascii_frame = load_frame(frame)
         frame_queue.put((i, ascii_frame))
@@ -115,20 +117,24 @@ def play_sound(audio_file, start_event, stop_event):
     pygame.mixer.quit()
 
 def play_video(mp4_file):
+    
+    global processed_frames
     clear_console()
     print('\033[?25l', end='')  # Hide cursor
    
     video_title = os.path.splitext(os.path.basename(mp4_file))[0]
     print(get_message('loading_video', title=video_title))
    
-    video = mp.VideoFileClip(mp4_file)
+    video = VideoFileClip(mp4_file)
+    video = video.set_fps(8)
+    video = video.resize(newsize=(variables["width"],variables['height']))
     total_frames = int(video.duration * video.fps)
-    frame_queue = Queue(maxsize=100)
+    frame_queue = Queue(maxsize=1000)
     processing_thread = threading.Thread(target=process_frames, args=(video, frame_queue, total_frames), daemon=True)
     processing_thread.start()
-    audio_file = f"temp_audio_{int(time.time())}.wav"
+    audio_file = f"./tmp/temp_audio_{int(time.time())}.wav"
     video.audio.write_audiofile(audio_file, codec='pcm_s16le', logger=None)
-    while frame_queue.qsize() < 50 and processing_thread.is_alive():
+    while frame_queue.qsize() < 500 and processing_thread.is_alive():
         time.sleep(0.1)
     print(get_message('starting_playback'))
     print_controls()
@@ -144,15 +150,18 @@ def play_video(mp4_file):
     try:
         while True:
             frame_data = frame_queue.get()
-            if frame_data is None:
+            
+            try:
+                i, frame = frame_data
+            except:
                 break
-            i, frame = frame_data
+            
             if start_time is None:
                 start_time = time.perf_counter()  # Start timing when the first frame is displayed
             current_time = time.perf_counter() - start_time
             target_frame = int(current_time / frame_duration)
             if i < target_frame:
-                continue
+               continue
             display_frame(frame)
             frame_count += 1
             elapsed_time = time.perf_counter() - start_time
@@ -160,9 +169,8 @@ def play_video(mp4_file):
             total_fps_sum += fps
             avg_fps = total_fps_sum / frame_count
             print_timebar(current_time, video.duration, fps, avg_fps)
-           
             sys.stdout.write(f'{frame_queue.qsize()}\n')
-            print_controls()
+            #print_controls()
             sleep_time = (i + 1) * frame_duration - elapsed_time
             if sleep_time > 0:
                 time.sleep(sleep_time)
@@ -177,3 +185,5 @@ def play_video(mp4_file):
             os.remove(audio_file)
         except:
             pass
+
+        

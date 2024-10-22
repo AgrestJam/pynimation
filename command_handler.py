@@ -4,6 +4,7 @@ from image_processing import print_image, play_frames
 from PIL import Image
 from video_player import play_video, select_video, play_sound
 import os
+import glob
 
 def handle_size(args):
     try:
@@ -55,6 +56,9 @@ def handle_frequency(args):
 
 def handle_exit():
     print(get_message('exit'))
+    files = glob.glob('./tmp/*')
+    for f in files:
+        os.remove(f)
     exit(0)
 
 def handle_help():

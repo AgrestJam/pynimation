@@ -1,9 +1,8 @@
 import sys
 import time
 from PIL import Image
-import threading
 from utils import get_message, print_play_timebar, variables,beep, get_rgb_color, print_timebar, clear_console, hide_cursor, show_cursor, get_frames
-from video_player import print_image
+
 
 
 def print_image(image=Image.open("defaults/image.png")):
