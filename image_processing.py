@@ -1,23 +1,35 @@
-import sys
 import threading
 import time
 from PIL import Image
 import numpy as np
-from utils import get_message, print_play_timebar, variables,beep, get_rgb_color, clear_console, hide_cursor, show_cursor, get_frames
-from video_player import load_frame
+from utils import get_message, print_play_timebar, variables,beep, clear_console, hide_cursor, show_cursor, get_frames
+from video_player import display_frame, load_frame
 
 
 
 def print_image(image=Image.open("defaults/image.png")):
+    """
+    Rysuje klatkę do konsoli.
+
+    Funkcja przyjmuje jeden argument, który jest obrazem. W przypadku braku argumentu pobiera obraz domyślny
+
+    :param image: Obraz do narysowania
+    """
     image = image.convert("RGB").resize((variables['width'], variables['height']))
     img_array = np.array(image)
-    
-    output = load_frame(img_array)
-    sys.stdout.write("\033[H" + output + "\n\033[0m")
-    sys.stdout.flush()
+    display_frame(load_frame(img_array))
+    print("")
     image.close()
 
 def play_frames(interval=None):
+    """
+    Tworzy animację w konsoli
+
+    Funkcja przyjmuje jeden argument, który określa interwał pomiędzy klatkami. Domyślnie None.
+
+    :param interval: Interwał pomiędzy klatkami.
+    :raises KeyboardInterrupt: Zatrzymuje odtwarzanie animacji.
+    """
     is_beep = bool(variables['is_beep'])
     try:
         frames = get_frames()

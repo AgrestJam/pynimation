@@ -10,6 +10,18 @@ col_info = 'yellow'
 col_error = 'red'
 
 def handle_size(args):
+    """
+    Obsługuje komendę 'size', która ustawia szerokość i wysokość klatki wideo.
+
+    Funkcja przyjmuje jeden lub dwa argumenty:
+    - Jeżeli podany jest jeden argument, ustawia szerokość i wysokość na tę samą wartość.
+    - Jeżeli podane są dwa argumenty, pierwszy ustawia szerokość, a drugi wysokość.
+
+    :param args: Lista argumentów:
+        - args[0]: Szerokość (jeśli jest tylko jeden argument, także wysokość).
+        - args[1]: (Opcjonalnie) Wysokość (gdy podane są dwa argumenty).
+    :raises ValueError: Jeżeli argumenty nie są liczbami całkowitymi.
+    """
     try:
         if len(args) == 1:
             width = height = int(args[0])
@@ -25,6 +37,15 @@ def handle_size(args):
         print(get_message('error_value_size', color=col_error))
 
 def handle_height(args):
+    """
+    Obsługuje komendę 'height', która ustawia wysokość klatek w konsoli.
+
+    Funkcja przyjmuje jeden argument, który określa wysokość w linijkach.
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą określającą wysokość klatki.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
+
     try:
         height = int(args[0])
         variables["height"] = height
@@ -33,6 +54,15 @@ def handle_height(args):
         print(get_message('error_value_height', color=col_error))
 
 def handle_width(args):
+    """
+    Obsługuje komendę 'width', która ustawia długość klatki.
+
+    Funkcja przyjmuje jeden argument, który określa długość liczącą w kolumnach konsoli.
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą określającą długość klatki.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
+
     try:
         width = int(args[0])
         variables["width"] = width
@@ -41,6 +71,14 @@ def handle_width(args):
         print(get_message('error_value_width', color=col_error))
 
 def handle_duration(args):
+    """
+    Obsługuje komendę 'duration', która ustawia długość beep'a podczas 'play'.
+
+    Funkcja przyjmuje jeden argument, który określa długość beep'a. Liczona w ms.
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą określającą długość beep'a.
+    :raises ValueError: Jeżeli argument nie jest liczbą rzeczywistą.
+    """
     try:
         duration = float(args[0])
         variables["duration"] = duration
@@ -49,6 +87,18 @@ def handle_duration(args):
         print(get_message('error_value_duration', color=col_error))
 
 def handle_frequency(args):
+    """
+    Obsługuje komendę 'frequency', która ustawia częstotliwość beep'a podczas 'play'.
+
+    Funkcja przyjmuje dwa argumenty:
+    - Minimalna częstotliość(Hz)
+    - Maksymalna częstotliwość(Hz)
+
+    :param args: Lista argumentów:
+        args[0] minimalna częstotliwość,
+        args[1] maksymalna częstotliwość,
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
         min_f, max_f = map(int, args)
         variables["min_frequency"] = min_f
@@ -58,6 +108,11 @@ def handle_frequency(args):
         print(get_message('error_value_frequency', color=col_error))
 
 def handle_exit():
+    """
+    Obsługuje komendę 'exit', która wychodzi z aplikacji.
+
+    Funkcja usuwa pliki z folderu './tmp', po czym wychodzi z aplikacji
+    """
     print(get_message('exit', color=col_info))
     files = glob.glob('./tmp/*')
     for f in files:
@@ -67,6 +122,15 @@ def handle_exit():
 
 
 def handle_help(args = []):
+    """
+    Obsługuje komendę 'help', która wypisuje pomoc dla użytkownika.
+
+    Funkcja przyjmuje zero lub jeden argument:
+    - Zero argumentów generuje listę wszystkich komend ,
+    - Jeden argument generuję pomoc specyficzną dla komendy
+
+    :param args: Lista argumentów, gdzie args[0] jest nazwą specyficznej komendy.
+    """
     if len(args) == 0:
         print(get_message('help'))
         for cmd in commands.keys():
@@ -83,6 +147,15 @@ def handle_help(args = []):
 
 
 def handle_default(args = []):
+    """
+    Obsługuje komendę 'defaults', która przywraca zmienne do wartości domyślnych.
+
+    Funkcja przyjmuje od 0 do 10 argumentów:
+    - Zero argumentów ustawia wszystkie wartości do domyślnych
+    - Jeden lub więcej ustawia konkretne wartości do domyślnych
+
+    :param args: Lista nazw wartości.
+    """
     if len(args) == 0:
         variables.update(DEFAULTS)
         print(get_message('default_all', color=col_info))
@@ -95,13 +168,24 @@ def handle_default(args = []):
                 print(get_message('default_not_found', item=key, color=col_error))
 
 def handle_count():
+    """
+    Obsługuje komendę 'count', która liczy dostepne klatki widziane przez program.
+    """
     from utils import get_frames
     frames = get_frames()
     print(get_message('count', count=len(frames), color=col_info))
 
 def handle_show(args):
+    """
+    Obsługuje komendę 'show', która pokazuje klatkę o podanym indexie.
+
+    Funkcja przyjmuje jeden argument, który określa index klatki.
+
+    :param args: Lista argumentów, gdzie args[0] jest indexem klatki.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
-        frame_index = int(args[0])
+        frame_index = int(args[0]) - 1
         from utils import get_frames
         frames = get_frames()
         if 0 <= frame_index < len(frames):
@@ -109,10 +193,18 @@ def handle_show(args):
             print_image(Image.open(f"./frames/{frames[frame_index]}"))
         else:
             print(get_message('error_show', number=frame_index, color=col_error))
-    except (ValueError, IndexError):
+    except (ValueError):
         print(get_message('error_value_show', color=col_error))
 
 def handle_interval(args):
+    """
+    Obsługuje komendę 'interval', która ustawia jak długo jest pokazywana klatka podczas 'play'.
+
+    Funkcja przyjmuje jeden argument, który określa czas trwania klatki.
+
+    :param args: Lista argumentów, gdzie args[0] jest czasem trwania klatki.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
         interval = int(args[0])
         variables["interval"] = interval
@@ -122,6 +214,17 @@ def handle_interval(args):
         print(get_message('error_value_interval', color=col_error))
 
 def handle_play(args = []):
+    """
+    Obsługuje komendę 'play', która odtwarza klatki z folderu './frames'.
+
+    Funkcja przyjmuje zero lub jeden argument, który określa ile razy odegrać animację.
+    - Zero argumentów odtwarza raz
+    - Jeden arguemnt odtwarza x razy
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą odegrań animacji
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    :raises Exception: Błąd odtwarzania
+    """
     try:
         audio_file = './defaults/globe.mp3'
         start_event = threading.Event()
@@ -150,6 +253,16 @@ def handle_play(args = []):
         audio_thread.join()
 
 def handle_play_video(args = []):
+    """
+    Obsługuje komendę 'video', która uruchamia filmik w konsoli z folder './videos.
+
+    Funkcja przyjmuje zero lub jeden argument, który określa numer filmiku.
+    - Zero argumentów generuję listę dostępnych filmów do odegrania
+    - Jeden argument odgrywa filmik z wybranym numerem
+
+    :param args: Lista argumentów, gdzie args[0] jest numerem filmu.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     video_folder = os.path.join(os.getcwd(), 'video')
     mp4_files = [f for f in os.listdir(video_folder) if f.endswith('.mp4')]
     
@@ -178,6 +291,11 @@ def handle_play_video(args = []):
     play_video(video_path)
 
 def handle_list_videos():
+    """
+    Obsługuje komendę 'list', która wypisuję liste dostępnych filmów.
+
+    Funkcja przyjmuje zero argumentów.
+    """
     video_folder = os.path.join(os.getcwd(), 'video')
     mp4_files = [f for f in os.listdir(video_folder) if f.endswith('.mp4')]
     
@@ -189,6 +307,16 @@ def handle_list_videos():
             print(f"{i}. {file}")
 
 def handle_beep(args = []):
+    """
+    Obsługuje komendę 'beep', która wyłącza i włącza 'beep' podczas odtwarzania animacji.
+
+    Funkcja przyjmuje zero lub jeden argument:
+    -zero argumentów przestawia stan 'beep'
+    -jeden argument określa wartość 'beep'. Wartości wyższe od 0 włącza, 0 wyłącza.
+
+    :param args: Lista argumentów, gdzie args[0] jest wartością 'beep'.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
         if len(args) == 0:
             variables['is_beep'] = not(bool(variables['is_beep']))
@@ -199,6 +327,13 @@ def handle_beep(args = []):
         print(get_message('error_value_beep', color=col_error))
 
 def handle_lang(args):
+    """
+    Obsługuje komendę 'lang', która zmienia język.
+
+    Funkcja przyjmuje jeden argument, który określa język w postaci kodu języka.
+
+    :param args: Lista argumentów, gdzie args[0] jest językiem.
+    """
     lang = args[0]
     if lang in ['en','pl']:
         variables['lang'] = lang
@@ -207,20 +342,36 @@ def handle_lang(args):
         print(get_message("lang_not_found"))
 
 def handle_fps(args):
+    """
+    Obsługuje komendę 'fps', która ustawia maksymalną ilość klatek na sekundę podczas odtwarzania filmów.
+
+    Funkcja przyjmuje jeden argument, który określa ilośc klatek.
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą klatek.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
         max_fps = int(args[0])
         variables['max_fps'] = max_fps
-        print(get_message('fps'))
+        print(get_message('fps', fps = max_fps))
     except ValueError:
-        print(get_message("value_error_fps"))
+        print(get_message("error_value_fps"))
 
 def handle_buffer(args):
+    """
+    Obsługuje komendę 'buffer', która ustawia długość procent załadowania filmu(buffer) przed jego odtworzeniem.
+
+    Funkcja przyjmuje jeden argument, który określa procent załadowania buffer .
+
+    :param args: Lista argumentów, gdzie args[0] jest liczbą określającą buffer.
+    :raises ValueError: Jeżeli argument nie jest liczbą całkowitą.
+    """
     try:
         buffer = max(min(100,int(args[0])), 0)
         variables['buffer'] = buffer
-        print(get_message('buffer'))
+        print(get_message('buffer', buffer = buffer))
     except ValueError:
-        print(get_message("value_error_fps"))
+        print(get_message("error_value_fps"))
 
 commands = {
     "size": (1, 2, handle_size),
@@ -231,7 +382,7 @@ commands = {
     "exit": (0, handle_exit),
     "play": (0, 1, handle_play),
     "help": (0,1, handle_help),
-    "default": (0, 1, 2, 3, 4, 5, 6, handle_default),
+    "default": (0, 1, 2, 3, 4, 5, 6,7,8,9,10, handle_default),
     "count": (0, handle_count),
     "show": (1, handle_show),
     "interval": (1, handle_interval),
@@ -244,9 +395,16 @@ commands = {
 }
 
 def handle_command(command):
+    """
+    Obsługuje wpisywanie komend poczas działania programu
+
+    Funkcja komendę, w której są oddzielane arguementy i przesyłane do odpowiednich funkcji
+
+    :param command: Komenda do wykonania.
+    """
     parts = command.split()
     if len(parts) == 0:
-        print(get_message('command_none'), color=col_error)
+        print(get_message('command_none', color=col_error))
         return
 
     cmd = parts[0]
@@ -257,7 +415,7 @@ def handle_command(command):
         if isinstance(expected_args, tuple):
             if len(args) in expected_args:
                 if 0 in expected_args and len(args) == 0:
-                    func()  # Call the function without arguments if expected
+                    func()
                 else:
                     func(args)
 

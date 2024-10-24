@@ -3,6 +3,11 @@ from utils import clear_color, clear_console, load_variables, get_message, varia
 from video_player import setup_video_player
 
 def main():
+    """
+    Główna funkcja kodu. 
+    
+    Robi setup dla opcji, konsoli i odtwarzacza, wita użytkownika i przechodzi do pętli zczytywania komend
+    """
     load_variables()
     clear_console()
     setup_video_player()

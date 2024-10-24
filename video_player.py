@@ -6,7 +6,6 @@ import numpy as np
 from moviepy.editor import *
 import pygame
 import sys
-from PIL import Image
 from utils import (
     clear_console,
     print_timebar,
@@ -17,8 +16,18 @@ from utils import (
 seek_time = 0
 audio_pos = 0
 def setup_video_player():
+    """
+    Robi setup dla odtwarzacza video
+    """
     pygame.mixer.init()
-def load_frame(frame):
+def load_frame(frame ):
+    """
+    Zwraca sformatowany tekst do narysowania klatki.
+
+    Używana jest tu tablica wektorowa numpy i dodawanie charów
+
+    :param frame: Klatka filmu
+    """
     height, width = frame.shape[:2]
     pixels = frame.reshape(-1, 3)    
     color_codes = np.char.add(
@@ -42,29 +51,43 @@ def load_frame(frame):
     )  
     rows = color_codes.reshape(height, width)
     return '\n'.join([''.join(row) for row in rows])
-def display_frame(ascii_frame):
+def display_frame(frame):
+    """
+    Wypisuje klatkę 
+
+    Klatka jest wpisywana do buffera, po czym jest od razu wypisywana z pamięci (flush)
+    
+    :param frame: Klatka 
+    """
     buffer = [''] * 2
-    buffer[0] = ascii_frame
+    buffer[0] = frame
     sys.stdout.buffer.write(f"\033[H{buffer[0]}\033[0m".encode())
     sys.stdout.buffer.flush()
-def play_sound(audio_file, start_event, seek_event):
-    global seek_time, audio_pos
-    pygame.mixer.music.load(audio_file)
-    start_event.wait()
-    pygame.mixer.music.play(start=audio_pos)
-    while pygame.mixer.music.get_busy():
-        if seek_event.is_set():
-            pygame.mixer.music.set_pos(audio_pos)
-            seek_event.clear()
-        pygame.time.Clock().tick(10)
-    pygame.mixer.music.stop()
 def process_frames(video, frame_queue, total_frames):
+    """
+    Przetwarza klatki.
+
+    Przelicza przez klatki, formatuje je load_frame() i wstawia do kolejki klatek.
+
+    :param video: video do przetworzenia
+    :param frame_queue: Kolejka klatek
+    :param total_frames: Łączna ilość klatek
+    """
     for i, frame in enumerate(video.iter_frames(dtype="uint8")):
-        ascii_frame = load_frame(frame)
-        frame_queue.put((i, ascii_frame))
+        out_frame = load_frame(frame)
+        frame_queue.put((i, out_frame))
         if i == total_frames - 1:
             frame_queue.put(None)
+
+
 def select_video(video_files):
+    """
+    Tworzy listę do wyboru filmu.
+
+    Po wybraniu filmu odtwarza go.
+
+    :param video_files: Tablica z nazwami plików
+    """
     print(get_message("available_videos", color='cyan'))
     for i, file in enumerate(video_files, 1):
         print(f"{i}. {file}")
@@ -75,24 +98,16 @@ def select_video(video_files):
         else:
             print(get_message("invalid_choice"))
 
-def print_image(image):
-    if isinstance(image, str):
-        image = Image.open(image)
-    image = image.convert("RGBA")
-    width, height = image.size
-    output = []
-    for y in range(min(height, variables['height'])):
-        line = []
-        for x in range(min(width, variables['width'])):
-            r, g, b, a = image.getpixel((x, y))
-            if a == 0:
-                line.append("\033[0m ")
-            else:
-                line.append(f"\033[38;2;{r};{g};{b}m█")
-        output.append("".join(line))
-    sys.stdout.write("\033[H" + "\n".join(output) + "\n\033[0m")
-    sys.stdout.flush()
 def play_sound(audio_file, start_event, stop_event):
+    """
+    Odgrywa dźwięk
+
+    Używając pygame i wątków odgrywa muzykę na osobnym wątku
+
+    :param audio_file: Plik dźwiękowy
+    :param start_event: Wydarzenie rozpoczęcia odgrywania
+    :param stop_event: Wydarzenie zakończenia odgrywania
+    """
     pygame.mixer.init()
     pygame.mixer.music.load(audio_file)
     start_event.wait()  
@@ -103,32 +118,71 @@ def play_sound(audio_file, start_event, stop_event):
     pygame.mixer.quit()
 
 
+def extract_audio(video, audio_file, audio_ready):
+    """
+    Extracts audio from a video file and saves it as WAV.
+    
+    Args:
+        video: VideoFileClip object containing the video
+        audio_file: Path where the temporary audio file should be saved
+        audio_ready: threading.Event to signal when audio extraction is complete
+    """
+    try:
+        video.audio.write_audiofile(audio_file, codec="pcm_s16le", logger=None)
+        audio_ready.set()
+    except Exception as e:
+        print(f"Audio extraction error: {e}")
+        audio_ready.set()
+
 def play_video(mp4_file):
+    """
+    Funkcja do odgrywania filmu
+
+    Proces funkcji:
+    1. Wyczyszczenie konsoli i formatowania
+    2. Załadowanie filmu, ustawienie filmu do rozmiarów podanych przez użytkownika
+    3. Zainicjonalizowanie kolejki klatek i rozpoczęcie procesów ładowania filmu
+    4. Czekanie na wypełnienie bufferu
+    5. Rozpoczęcie odgrywania dźwięku, obliczenie wartości do obliczeń filmu
+    6. Odtwarzanie klatek:
+    - Jeśli obecna klatka jest do tyłu względem oczekiwanej jest pomijana. 
+    - Zachowuje to płynność filmu.
+    7. Stopowanie filmu
+    8. Próba usunięcie tymczasowego pliku dźwiękowego 
+
+    :param mp4_file: plik video do odgrania
+    :raise KeyboardInterrupt: Zatrzymanie odtwarzacza klawiaturą
+    """
+    #1. Wyczyszczenie konsoli i formatowania
     clear_console()
     print("\033[?25l", end="")  
+
+    #2. Załadowanie filmu, ustawienie filmu do rozmiarów podanych przez użytkownika
     video_title = os.path.splitext(os.path.basename(mp4_file))[0]
     print(get_message("loading_video", title=video_title, color='cyan'))
     video = VideoFileClip(mp4_file)
-    video.set_fps(10)
+    max_fps = variables['max_fps']
+    video.set_fps(min(max_fps, video.fps))
     video = video.resize(newsize=(variables["width"], variables["height"]))
     total_frames = int(video.duration * video.fps)
-    print(f"{total_frames}")
+
+    #3. Zainicjonalizowanie kolejki klatek i rozpoczęcie procesów ładowania filmu
     frame_queue = Queue()
     audio_ready = threading.Event()
     audio_file = f"./tmp/temp_audio_{int(time.time())}.wav"
-    def extract_audio():
-        try:
-            video.audio.write_audiofile(audio_file, codec="pcm_s16le", logger=None)
-            audio_ready.set()
-        except Exception as e:
-            print(f"Audio extraction error: {e}")
-            audio_ready.set()
+    
     processing_thread = threading.Thread(
         target=process_frames, args=(video, frame_queue, total_frames), daemon=True
     )
-    audio_thread = threading.Thread(target=extract_audio, daemon=True)
+    audio_thread = threading.Thread(
+        target=extract_audio, 
+        args=(video, audio_file, audio_ready), 
+        daemon=True
+    )
     processing_thread.start()
     audio_thread.start()
+
+    #4. Czekanie na wypełnienie bufferu
     while (
         frame_queue.qsize() < int(total_frames / 100 * variables['buffer']) 
         and processing_thread.is_alive()
@@ -141,6 +195,8 @@ def play_video(mp4_file):
         time.sleep(0.1)
     print(get_message("starting_playback", color='cyan'))
     
+
+    #5. Rozpoczęcie odgrywania dźwięku, obliczenie wartości do obliczeń filmu
     audio_ready.wait()
     start_event = threading.Event()
     stop_event = threading.Event()
@@ -152,6 +208,9 @@ def play_video(mp4_file):
     start_event.set()
     start_time = None
     clear_console()
+    #6. Odtwarzanie klatek:
+    #- Jeśli obecna klatka jest do tyłu względem oczekiwanej jest pomijana. 
+    #- Zachowuje to płynność filmu.
     try:
         while True:
             frame_data = frame_queue.get()
@@ -172,6 +231,7 @@ def play_video(mp4_file):
             sleep_time = (i + 1) * frame_duration - elapsed_time
             if sleep_time > 0:
                 time.sleep(sleep_time)
+    #7. Stopowanie filmu
     except KeyboardInterrupt:
         print(get_message("playback_interrupted", color='cyan'))
     finally:
@@ -180,6 +240,7 @@ def play_video(mp4_file):
         clear_console()
         print("\033[?25h", end="")
         try:
+            #8. Próba usunięcie tymczasowego pliku dźwiękowego 
             time.sleep(1)
             os.remove(audio_file)
         except:

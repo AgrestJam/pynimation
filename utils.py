@@ -57,6 +57,15 @@ ANSI_COLORS = {
 }
 
 def get_message(key, fallback="'{key}'", color=None, **kwargs):
+    """
+    Zwraca wiadomość do obsługi konsoli. Wiadomości są pobierane z messages.json
+
+    :param key: Klucz wiadomości
+    :param fallback: Zabezpieczenie, gdy klucz nie istnieje
+    :param color: Kolor wiadomości
+    :param **kwargs: Klucze w formatowaniu wiadomości
+    :raises KeyError: Klucz nieznaleziony. Zwraca nazwę klucza.
+    """
     lang = variables.get('lang', 'en')
 
     lang_messages = messages.get(lang, {})
@@ -73,6 +82,9 @@ def get_message(key, fallback="'{key}'", color=None, **kwargs):
 
 
 def load_variables():
+    """
+    Ładuje zmienne/opcje z pliku json.
+    """
     global variables
     if os.path.exists(variables_file):
         with open(variables_file, "r") as f:
@@ -81,27 +93,57 @@ def load_variables():
         variables.update(DEFAULTS)
 
 def save_variables():
+    """
+    Zapisuje zmienne/opcje do pliku json.
+    """
     with open(variables_file, "w") as f:
         json.dump(variables, f)
 
 def clear_console():
+    """
+    Czyści konsolę
+    """
     os.system("cls" if os.name == "nt" else "clear")
 
 def hide_cursor():
+    """
+    Chowa kursor używając formatowania ANSI
+    """
     sys.stdout.write("\033[?25l")
     sys.stdout.flush()
 
 def show_cursor():
+    """
+    Pokazuje kursor używając formatowania ANSI
+    """
     sys.stdout.write("\033[?25h")
     sys.stdout.flush()
 
 def get_rgb_color(r, g, b):
+    """
+    Zwraca 'piksel' o kolorach r,g,b. 
+
+    Uzywa kodu ANSI do wygenerowania tła i koloru znaku używając r,g,b.
+
+    block_char - znak użyty jako piksel
+    """
     return f"\033[48;2;{r};{g};{b}m\033[38;2;{r};{g};{b}m{block_char}"
 
 def clear_color():
+    """
+    Czyści formatowanie konsoli
+    """
     print("\033[0m ", end="")
 
 def beep(frequency=300, duration=100):
+    """
+    Odgrywa dźwięk 'beep'.
+
+    W zależności od systemu stosuje inne podejście do wygenerowania
+
+    :param frequency: Częstotliwość w HZ
+    :param duration: Długość trwania w ms
+    """
     if platform.system() == "Windows":
         import winsound
         winsound.Beep(frequency, duration)
@@ -117,21 +159,44 @@ def beep(frequency=300, duration=100):
         sys.stdout.flush()
 
 def print_play_timebar(current, max, width=32):
+    """
+    Wypisuje pasek czasu podczas odtwarzania animacji poklatkowej
+
+    :param current: Obecna klatka
+    :param max: Maksymalna ilośc klatek
+    :param width: Długość paska
+    """
     percentage = int((current + 1) / max * (width - 2))
     print(f"[{block_char*percentage}{'-' * ((width - 2) - percentage)}] Frame: {current + 1} / {max}")
 
 def get_frames():
+    """
+    Zwraca tablicę dostępnych klatek w folderze './frames'.
+     
+    Jeśli nie ma klatek zwraca domyślne zdjęcie
+    """
     frames = [f for f in os.listdir("./frames") if f.endswith(FRAMES_EXTENSIONS)]
     if not frames:
         frames = [".././defaults/image.png"]
     return frames
 
 def format_time(seconds):
+    """
+    Formatuje czas na hh:mm:ss
+
+    :param seconds: Sekundy
+    """
     minutes, seconds = divmod(int(seconds), 60)
     hours, minutes = divmod(minutes, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 def print_timebar(current_time, total_time):
+    """
+    Wypisuje pasek czasu trwania filmów.
+
+    :param current_time: Obecny czas
+    :param total_time: Maksymalny czas
+    """
     progress = current_time / total_time
     filled_length = int(TIMEBAR_LENGTH * progress)
     bar = '█' * filled_length + '-' * (TIMEBAR_LENGTH - filled_length)
@@ -147,5 +212,8 @@ def print_timebar(current_time, total_time):
     sys.stdout.flush()
 
 def print_controls():
+    """
+    Wypisuje kontrolki do odtwarzania filmu.
+    """
     sys.stdout.write(get_message('video_controls', color='cyan').center(variables['width']))
     sys.stdout.flush()
