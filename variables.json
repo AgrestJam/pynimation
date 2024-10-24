@@ -1,1 +1,1 @@
-{"width": 40, "height": 40, "duration": 0.2, "max_frequency": 500, "min_frequency": 200, "interval": 100, "is_beep": false, "lang": "pl", "max_fps": 10, "buffer": 20, "buffer_size": 20}
+{"width": 80, "height": 30, "duration": 200, "max_frequency": 500, "min_frequency": 400, "interval": 500, "is_beep": true, "lang": "en", "max_fps": 10, "buffer": 20, "buffer_size": 20}

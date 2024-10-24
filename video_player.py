@@ -188,8 +188,9 @@ def play_video(mp4_file):
         and processing_thread.is_alive()
     ):
         percent_loaded = (frame_queue.qsize() / (total_frames / 10000 * variables['buffer']) )
+        percent_loaded = round(percent_loaded, 2)
         sys.stdout.write(
-            f"\r\033[H\nLoading video {percent_loaded:.2f}%"
+            f"\r\033[H\n{get_message('loading_buffer', percent = percent_loaded)}"
         )
         sys.stdout.flush()
         time.sleep(0.1)

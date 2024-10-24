@@ -1,5 +1,5 @@
 import threading
-from utils import variables, DEFAULTS, get_message, save_variables, clear_console
+from utils import display_dictionary, variables, DEFAULTS, get_message, save_variables, clear_console
 from image_processing import print_image, play_frames
 from PIL import Image
 from video_player import play_video, select_video, play_sound
@@ -80,7 +80,7 @@ def handle_duration(args):
     :raises ValueError: Jeżeli argument nie jest liczbą rzeczywistą.
     """
     try:
-        duration = float(args[0])
+        duration = int(args[0])
         variables["duration"] = duration
         print(get_message('duration', duration=duration, color=col_info))
     except ValueError:
@@ -101,8 +101,8 @@ def handle_frequency(args):
     """
     try:
         min_f, max_f = map(int, args)
-        variables["min_frequency"] = min_f
-        variables["max_frequency"] = max_f
+        variables["min_frequency"] = max(38,min(min_f, 25000))
+        variables["max_frequency"] = max(38,min(max_f, 25000))
         print(get_message('frequency', min_frequency=min_f, max_frequency=max_f, color=col_info))
     except ValueError:
         print(get_message('error_value_frequency', color=col_error))
@@ -209,7 +209,6 @@ def handle_interval(args):
         interval = int(args[0])
         variables["interval"] = interval
         print(get_message('interval', interval=interval, color=col_info))
-        print(f"Interval set to: {interval} or {float(interval)/1000}ms")
     except ValueError:
         print(get_message('error_value_interval', color=col_error))
 
@@ -226,7 +225,7 @@ def handle_play(args = []):
     :raises Exception: Błąd odtwarzania
     """
     try:
-        audio_file = './defaults/globe.mp3'
+        audio_file = './defaults/sound.mp3'
         start_event = threading.Event()
         stop_event = threading.Event()
         audio_thread = threading.Thread(target=play_sound, args=(audio_file, start_event, stop_event), daemon=True)
@@ -371,7 +370,10 @@ def handle_buffer(args):
         variables['buffer'] = buffer
         print(get_message('buffer', buffer = buffer))
     except ValueError:
-        print(get_message("error_value_fps"))
+        print(get_message("error_value_buffer"))
+
+def handle_values():
+    display_dictionary(variables, title="Zmienne")
 
 commands = {
     "size": (1, 2, handle_size),
@@ -391,7 +393,8 @@ commands = {
     "beep" : (0,1, handle_beep),
     "lang" : (1, handle_lang),
     "fps" : (1, handle_fps),
-    "buffer" : (1, handle_buffer)
+    "buffer" : (1, handle_buffer),
+    "values" : (0, handle_values)
 }
 
 def handle_command(command):

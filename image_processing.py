@@ -36,6 +36,7 @@ def play_frames(interval=None):
         frequency_step = (variables["max_frequency"] - variables["min_frequency"]) / len(frames)
         clear_console()
         hide_cursor()
+        duration = variables['duration']
         if interval is None:
             interval = variables["interval"]
         for i, f in enumerate(frames):
@@ -43,7 +44,7 @@ def play_frames(interval=None):
             print_play_timebar(i, len(frames))
             if is_beep:
                 frequency = int(variables["min_frequency"] + frequency_step * i)
-                beep_thread = threading.Thread(target=beep, args=(frequency,))
+                beep_thread = threading.Thread(target=beep, args=(frequency, duration))
                 beep_thread.start()
             time.sleep(float(interval) / 1000)
         show_cursor()

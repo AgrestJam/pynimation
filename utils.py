@@ -24,7 +24,7 @@ variables_file = "variables.json"
 variables = {
     "width": 60,
     "height": 20,
-    "duration": 0.2,
+    "duration": 200,
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
@@ -36,7 +36,7 @@ variables = {
 DEFAULTS = {
     "width": 60,
     "height": 20,
-    "duration": 0.2,
+    "duration": 200,
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
@@ -133,7 +133,7 @@ def clear_color():
     """
     Czyści formatowanie konsoli
     """
-    print("\033[0m ", end="")
+    print("\033[0m", end="")
 
 def beep(frequency=300, duration=100):
     """
@@ -215,5 +215,112 @@ def print_controls():
     """
     Wypisuje kontrolki do odtwarzania filmu.
     """
-    sys.stdout.write(get_message('video_controls', color='cyan').center(variables['width']))
+    controls = get_message('video_controls', color='cyan')
+    controls = controls.center(variables['width'])
+    sys.stdout.write(controls)
     sys.stdout.flush()
+
+def display_dictionary(data, title="Dictionary Contents"):
+    """
+    Wyświetla zawartość słownika w tabeli
+
+    Do tabeli są używane znaki border unicode
+
+    :param data: Słownik
+    :param title: Tytuł tabeli
+    """
+
+
+    if not data:
+        print("Empty dictionary")
+        return
+
+    v, h = '║', '═'
+    tl, tr, bl, br = '╔', '╗', '╚', '╝'
+    cl, cc, cr, ct, cb = '╠', '╬', '╣', '╦', '╩'
+    
+    max_key_length = max(len(str(key)) for key in data.keys())
+    max_value_length = max(len(str(value)) for value in data.values())
+    
+    
+    max_key_length = max(max_key_length, 10)
+    max_value_length = max(max_value_length, 7)
+    
+    
+    key_width = max_key_length + 2
+    value_width = max_value_length + 2
+    
+    
+    content_width = key_width + value_width + 3
+    title_width = len(title) + 4
+    total_width = max(content_width, title_width)
+    
+    
+    if title_width > content_width:
+        extra_space = title_width - content_width
+        key_width += extra_space // 2
+        value_width += extra_space - (extra_space // 2)
+    
+    
+    horizontal_line = h * key_width
+    value_line = h * value_width
+    
+    
+    title_padding = total_width - 2
+    title_line = f" {title} ".center(title_padding, '═')
+    
+    
+    print(f"{tl}{title_line}{tr}")
+    print(f"{cl}{horizontal_line}{ct}{value_line}{cr}")
+    print(f"{v} {'Key':^{key_width-2}} {v} {'Value':^{value_width-2}} {v}")
+    print(f"{cl}{horizontal_line}{cc}{value_line}{cr}")
+    
+    
+    for key, value in data.items():
+        print(f"║ {str(key):<{key_width-2}} ║ {str(value):<{value_width-2}} ║")
+    
+    
+    print(f"╚{horizontal_line}{cb}{value_line}╝")
+
+def draw_border(content, padding=1) -> str:
+    """
+    Rysuje ramkę dookoła podanego tekstu.
+
+    Tekst jest dzielony między teksty w tabeli lub znakami nowej linii
+
+
+    :param content: Tekst
+    :param padding: Margines wewnętrzny
+    """
+    # Border characters
+    l, r, t, b = '║', '║', '═', '═'
+    tl, tr, bl, br = '╔', '╗', '╚', '╝'
+    
+    # Convert string to list of lines if needed
+    if isinstance(content, str):
+        lines = content.split('\n')
+    else:
+        lines = content
+        
+    # Remove empty strings that might appear from trailing newlines
+    lines = [line for line in lines if line]
+
+    max_length = max(len(line) for line in lines)
+    total_width = max_length + (padding * 2)
+    top_border = tl + (t * total_width) + tr
+    bottom_border = bl + (b * total_width) + br
+    padding_line = l + (' ' * total_width) + r
+    padding_lines = [padding_line] * padding if padding > 0 else []
+    
+    content_lines = []
+    for line in lines:
+        padded_line = ' ' * padding + line + ' ' * (total_width - len(line) - padding)
+        content_lines.append(l + padded_line + r)
+    
+    result = [top_border]
+    result.extend(padding_lines)
+    result.extend(content_lines)
+    result.extend(padding_lines)
+    result.append(bottom_border)
+    
+    return '\n'.join(result)

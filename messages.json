@@ -51,6 +51,9 @@
     "help_cmd_size": "(size x | x y) Changes width and height of rendered frames.",
     "help_cmd_video": "(video (x)) Shows list of available videos to choose or plays video number x. Videos are located in './videos' folder",
     "help_cmd_width": "(width x) Changes width of rendered frames",
+    "help_cmd_fps" : "(fps x) Changes max framerate of the videos",
+    "help_cmd_buffer" : "(buffer x) Changes how much of the video is loaded before playback(in percentages)",
+    "help_cmd_values" : "(values) Prints values of variables in program",
     "help_key": " - {cmd}",
     "help_not_found": "Command {cmd} is not a recognized command. Try 'help' for list of commands",
     "interval": "Interval set to: {interval}",
@@ -68,7 +71,9 @@
     "variables": "Current variables: {variables}",
     "video_controls": "Press ctrl + C to stop playback",
     "video_interupt": "Playback interrupted. Returning to menu...",
-    "width": "Width set to: {width}"
+    "width": "Width set to: {width}",
+    "loading_buffer": "\nLoading video: {percent}%",
+    "values": "Options"
   },
 
   "pl": {
@@ -123,6 +128,9 @@
     "help_cmd_size": "(size x | x y) Zmienia szerokość i wysokość renderowanych klatek.",
     "help_cmd_video": "(video (x)) Wyświetla listę dostępnych filmów lub odtwarza film numer x. Filmy znajdują się w folderze './videos'",
     "help_cmd_width": "(width x) Zmienia szerokość renderowanych klatek",
+    "help_cmd_fps" : "(fps x) Zmiena maksymalną ilość klatek na sekundę",
+    "help_cmd_buffer" : "(buffer x) Zmienia jaki procent filmu jest załadowany przed odgraniem filmu",
+    "help_cmd_values" : "(values) Wypisuje wartości opcji w programie",
     "help_key": " - {cmd}",
     "help_not_found": "Polecenie {cmd} nie jest rozpoznawanym poleceniem. Spróbuj 'help' dla listy poleceń",
     "interval": "Interwał ustawiony na: {interval}",
@@ -140,6 +148,8 @@
     "variables": "Aktualne zmienne: {variables}",
     "video_controls": "Naciśnij ctrl + C, aby zatrzymać odtwarzanie",
     "video_interupt": "Odtwarzanie zostało przerwane. Powrót do menu...",
-    "width": "Szerokość ustawiona na: {width}"
+    "width": "Szerokość ustawiona na: {width}",
+    "loading_buffer": "\r\nŁadowanie filmu: {percent}%",
+    "values": "Opcje"
   }
 }
