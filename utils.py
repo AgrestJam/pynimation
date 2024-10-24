@@ -22,24 +22,28 @@ with open('messages.json', 'r', encoding='utf-8') as f:
 variables_file = "variables.json"
 
 variables = {
-    "width": 32,
-    "height": 32,
+    "width": 60,
+    "height": 20,
     "duration": 0.2,
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
     "is_beep" : 1,
     "lang" : 'en',
+    "max_fps" : 24,
+    "buffer" : 20
 }
 DEFAULTS = {
-    "width": 32,
-    "height": 32,
+    "width": 60,
+    "height": 20,
     "duration": 0.2,
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
     "is_beep" : 1,
     "lang" : 'pl',
+    "max_fps" : 24,
+    "buffer" : 50
 }
 ANSI_COLORS = {
     "black":"\033[30m",
@@ -127,15 +131,14 @@ def format_time(seconds):
     hours, minutes = divmod(minutes, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
-def print_timebar(current_time, total_time, fps):
+def print_timebar(current_time, total_time):
     progress = current_time / total_time
     filled_length = int(TIMEBAR_LENGTH * progress)
     bar = '█' * filled_length + '-' * (TIMEBAR_LENGTH - filled_length)
     current_time_str = format_time(current_time)
     total_time_str = format_time(total_time)
    
-    fps_display = f"FPS: {fps:.1f}"
-    timebar = f"[{bar}] {current_time_str} / {total_time_str} | {fps_display}"
+    timebar = f"[{bar}] {current_time_str} / {total_time_str}"
     
     # Center the entire timebar
     centered_timebar = timebar.center(variables['width'])

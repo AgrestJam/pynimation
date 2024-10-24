@@ -202,8 +202,25 @@ def handle_lang(args):
     lang = args[0]
     if lang in ['en','pl']:
         variables['lang'] = lang
+        print(get_message('lang'))
     else: 
         print(get_message("lang_not_found"))
+
+def handle_fps(args):
+    try:
+        max_fps = int(args[0])
+        variables['max_fps'] = max_fps
+        print(get_message('fps'))
+    except ValueError:
+        print(get_message("value_error_fps"))
+
+def handle_buffer(args):
+    try:
+        buffer = max(min(100,int(args[0])), 0)
+        variables['buffer'] = buffer
+        print(get_message('buffer'))
+    except ValueError:
+        print(get_message("value_error_fps"))
 
 commands = {
     "size": (1, 2, handle_size),
@@ -221,7 +238,9 @@ commands = {
     "video": (0, 1, handle_play_video),
     "list": (0, handle_list_videos),
     "beep" : (0,1, handle_beep),
-    "lang" : (1, handle_lang)
+    "lang" : (1, handle_lang),
+    "fps" : (1, handle_fps),
+    "buffer" : (1, handle_buffer)
 }
 
 def handle_command(command):

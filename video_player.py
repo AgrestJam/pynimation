@@ -42,7 +42,8 @@ def load_frame(frame):
     )  
     rows = color_codes.reshape(height, width)
     return '\n'.join([''.join(row) for row in rows])
-def display_frame(ascii_frame, buffer):
+def display_frame(ascii_frame):
+    buffer = [''] * 2
     buffer[0] = ascii_frame
     sys.stdout.buffer.write(f"\033[H{buffer[0]}\033[0m".encode())
     sys.stdout.buffer.flush()
@@ -100,13 +101,15 @@ def play_sound(audio_file, start_event, stop_event):
         pygame.time.Clock().tick(10)
     pygame.mixer.music.stop()
     pygame.mixer.quit()
+
+
 def play_video(mp4_file):
     clear_console()
     print("\033[?25l", end="")  
-    display_buffer = [''] * 2
     video_title = os.path.splitext(os.path.basename(mp4_file))[0]
     print(get_message("loading_video", title=video_title, color='cyan'))
     video = VideoFileClip(mp4_file)
+    video.set_fps(10)
     video = video.resize(newsize=(variables["width"], variables["height"]))
     total_frames = int(video.duration * video.fps)
     print(f"{total_frames}")
@@ -127,11 +130,12 @@ def play_video(mp4_file):
     processing_thread.start()
     audio_thread.start()
     while (
-        frame_queue.qsize() < total_frames
+        frame_queue.qsize() < int(total_frames / 100 * variables['buffer']) 
         and processing_thread.is_alive()
     ):
+        percent_loaded = (frame_queue.qsize() / (total_frames / 10000 * variables['buffer']) )
         sys.stdout.write(
-            f"\r\033[H\nLoading video {int(frame_queue.qsize() / total_frames * 100)}%, buffer {frame_queue.qsize()}|{total_frames}"
+            f"\r\033[H\nLoading video {percent_loaded:.2f}%"
         )
         sys.stdout.flush()
         time.sleep(0.1)
@@ -145,10 +149,9 @@ def play_video(mp4_file):
     )
     audio_playback_thread.start()
     frame_duration = video.duration / total_frames
-    frame_count = 0
-    total_fps_sum = 0
     start_event.set()
     start_time = None
+    clear_console()
     try:
         while True:
             frame_data = frame_queue.get()
@@ -162,12 +165,9 @@ def play_video(mp4_file):
             target_frame = int(current_time / frame_duration)
             if i < target_frame:
                 continue
-            display_frame(frame, display_buffer)
-            frame_count += 1
+            display_frame(frame)
             elapsed_time = time.perf_counter() - start_time
-            fps = frame_count / elapsed_time if elapsed_time > 0 else 0
-            total_fps_sum += fps
-            print_timebar(current_time, video.duration, fps)
+            print_timebar(current_time, video.duration)
             print_controls()
             sleep_time = (i + 1) * frame_duration - elapsed_time
             if sleep_time > 0:
