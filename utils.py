@@ -17,7 +17,7 @@ TIMEBAR_SIZE = 20
 SCALE = 8
 IMAGE_WIDTH, IMAGE_HEIGHT = 120,32
 TIMEBAR_LENGTH = 30
-with open('messages.json', 'r') as f:
+with open('messages.json', 'r', encoding='utf-8') as f:
     messages = json.load(f)
 variables_file = "variables.json"
 
@@ -29,6 +29,7 @@ variables = {
     "min_frequency": 200,
     "interval": 100,
     "is_beep" : 1,
+    "lang" : 'en',
 }
 DEFAULTS = {
     "width": 32,
@@ -38,6 +39,7 @@ DEFAULTS = {
     "min_frequency": 200,
     "interval": 100,
     "is_beep" : 1,
+    "lang" : 'pl',
 }
 ANSI_COLORS = {
     "black":"\033[30m",
@@ -50,8 +52,12 @@ ANSI_COLORS = {
     "white":"\033[37m",
 }
 
-def get_message(key, fallback="Function done. Message '{key}' not implemented. Check messages.json", color=None, **kwargs):
-    message = messages.get(key, fallback.format(key=key))
+def get_message(key, fallback="'{key}'", color=None, **kwargs):
+    lang = variables.get('lang', 'en')
+
+    lang_messages = messages.get(lang, {})
+    
+    message = lang_messages.get(key, fallback.format(key=key))
     
     if color in ANSI_COLORS:
         return f"{ANSI_COLORS[color]}{message}\033[0m".format(**kwargs)
@@ -60,6 +66,7 @@ def get_message(key, fallback="Function done. Message '{key}' not implemented. C
         return message.format(**kwargs)
     except KeyError:
         return message
+
 
 def load_variables():
     global variables

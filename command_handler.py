@@ -198,6 +198,12 @@ def handle_beep(args = []):
     except ValueError:
         print(get_message('error_value_beep', color=col_error))
 
+def handle_lang(args):
+    lang = args[0]
+    if lang in ['en','pl']:
+        variables['lang'] = lang
+    else: 
+        print(get_message("lang_not_found"))
 
 commands = {
     "size": (1, 2, handle_size),
@@ -214,7 +220,8 @@ commands = {
     "interval": (1, handle_interval),
     "video": (0, 1, handle_play_video),
     "list": (0, handle_list_videos),
-    "beep" : (0,1, handle_beep)
+    "beep" : (0,1, handle_beep),
+    "lang" : (1, handle_lang)
 }
 
 def handle_command(command):
