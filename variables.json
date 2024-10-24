@@ -1,1 +1,1 @@
-{"width": 40, "height": 10, "duration": 0.2, "max_frequency": 500, "min_frequency": 200, "interval": 100}
+{"width": 120, "height": 40, "duration": 0.2, "max_frequency": 500, "min_frequency": 200, "interval": 100, "is_beep": false}

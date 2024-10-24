@@ -3,11 +3,6 @@ import sys
 import json
 import platform
 
-# Add these constants
-SCALE = 8
-IMAGE_WIDTH, IMAGE_HEIGHT = 120,32
-TIMEBAR_LENGTH = 30
-
 # Define the symbol to use
 supports_unicode_block = True
 try:
@@ -19,6 +14,9 @@ block_char = "█" if supports_unicode_block else "#"
 # CONSTANTS
 FRAMES_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".gif")
 TIMEBAR_SIZE = 20
+SCALE = 8
+IMAGE_WIDTH, IMAGE_HEIGHT = 120,32
+TIMEBAR_LENGTH = 30
 with open('messages.json', 'r') as f:
     messages = json.load(f)
 variables_file = "variables.json"
@@ -30,18 +28,34 @@ variables = {
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
+    "is_beep" : 1,
 }
-defaults = {
+DEFAULTS = {
     "width": 32,
     "height": 32,
     "duration": 0.2,
     "max_frequency": 500,
     "min_frequency": 200,
     "interval": 100,
+    "is_beep" : 1,
+}
+ANSI_COLORS = {
+    "black":"\033[30m",
+    "red":"\033[31m",
+    "green":"\033[32m",
+    "yellow":"\033[33m",
+    "blue":"\033[34m",
+    "magenta":"\033[35m",
+    "cyan":"\033[36m",
+    "white":"\033[37m",
 }
 
-def get_message(key, fallback="Function done. Message '{key}' not implemented. Check messages.json", **kwargs):
+def get_message(key, fallback="Function done. Message '{key}' not implemented. Check messages.json", color=None, **kwargs):
     message = messages.get(key, fallback.format(key=key))
+    
+    if color in ANSI_COLORS:
+        return f"{ANSI_COLORS[color]}{message}\033[0m".format(**kwargs)
+    
     try:
         return message.format(**kwargs)
     except KeyError:
@@ -53,7 +67,7 @@ def load_variables():
         with open(variables_file, "r") as f:
             variables.update(json.load(f))
     else:
-        variables.update(defaults)
+        variables.update(DEFAULTS)
 
 def save_variables():
     with open(variables_file, "w") as f:
@@ -106,23 +120,22 @@ def format_time(seconds):
     hours, minutes = divmod(minutes, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
-def print_timebar(current_time, total_time, fps, avg_fps):
+def print_timebar(current_time, total_time, fps):
     progress = current_time / total_time
     filled_length = int(TIMEBAR_LENGTH * progress)
     bar = '█' * filled_length + '-' * (TIMEBAR_LENGTH - filled_length)
     current_time_str = format_time(current_time)
     total_time_str = format_time(total_time)
    
-    fps_display = f"FPS: {fps:.2f} | Avg FPS: {avg_fps:.2f}"
+    fps_display = f"FPS: {fps:.1f}"
     timebar = f"[{bar}] {current_time_str} / {total_time_str} | {fps_display}"
     
     # Center the entire timebar
-    centered_timebar = timebar.center(IMAGE_WIDTH)
+    centered_timebar = timebar.center(variables['width'])
     
     sys.stdout.write("\n" + centered_timebar + "\n")
     sys.stdout.flush()
 
 def print_controls():
-    controls = "Press Ctrl+C to stop playback"
-    sys.stdout.write(controls.center(IMAGE_WIDTH))
+    sys.stdout.write(get_message('video_controls', color='cyan').center(variables['width']))
     sys.stdout.flush()
