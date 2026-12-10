@@ -1,2 +1,6 @@
+venv/
+tmp/
+__pycache__/
+*.pyc
 variables.json
-!.gitignore
+!/.gitignore

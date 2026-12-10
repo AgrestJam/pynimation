@@ -3,7 +3,7 @@ import time
 import threading
 from queue import Queue
 import numpy as np
-from moviepy.editor import *
+from moviepy import VideoFileClip
 import pygame
 import sys
 from utils import (
@@ -128,10 +128,11 @@ def extract_audio(video, audio_file, audio_ready):
         audio_ready: threading.Event to signal when audio extraction is complete
     """
     try:
-        video.audio.write_audiofile(audio_file, codec="pcm_s16le", logger=None)
-        audio_ready.set()
+        if video.audio is not None:
+            video.audio.write_audiofile(audio_file, codec="pcm_s16le", logger=None)
     except Exception as e:
         print(f"Audio extraction error: {e}")
+    finally:
         audio_ready.set()
 
 def play_video(mp4_file):
@@ -162,11 +163,12 @@ def play_video(mp4_file):
     print(get_message("loading_video", title=video_title, color='cyan'))
     video = VideoFileClip(mp4_file)
     max_fps = variables['max_fps']
-    video.set_fps(min(max_fps, video.fps))
-    video = video.resize(newsize=(variables["width"], variables["height"]))
+    video = video.with_fps(min(max_fps, video.fps))
+    video = video.resized(new_size=(variables["width"], variables["height"]))
     total_frames = int(video.duration * video.fps)
 
     #3. Zainicjonalizowanie kolejki klatek i rozpoczęcie procesów ładowania filmu
+    os.makedirs("./tmp", exist_ok=True)
     frame_queue = Queue()
     audio_ready = threading.Event()
     audio_file = f"./tmp/temp_audio_{int(time.time())}.wav"
@@ -201,10 +203,13 @@ def play_video(mp4_file):
     audio_ready.wait()
     start_event = threading.Event()
     stop_event = threading.Event()
-    audio_playback_thread = threading.Thread(
-        target=play_sound, args=(audio_file, start_event, stop_event)
-    )
-    audio_playback_thread.start()
+    has_audio = os.path.exists(audio_file)
+    audio_playback_thread = None
+    if has_audio:
+        audio_playback_thread = threading.Thread(
+            target=play_sound, args=(audio_file, start_event, stop_event)
+        )
+        audio_playback_thread.start()
     frame_duration = video.duration / total_frames
     start_event.set()
     start_time = None
@@ -237,7 +242,8 @@ def play_video(mp4_file):
         print(get_message("playback_interrupted", color='cyan'))
     finally:
         stop_event.set()
-        audio_playback_thread.join()
+        if audio_playback_thread is not None:
+            audio_playback_thread.join()
         clear_console()
         print("\033[?25h", end="")
         try:

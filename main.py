@@ -1,3 +1,21 @@
+import os
+import sys
+
+if os.name == "nt":
+    os.system("chcp 65001 >nul 2>&1")
+
+for stream in (sys.stdin, sys.stdout, sys.stderr):
+    try:
+        stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
+try:
+    import colorama
+    colorama.just_fix_windows_console()
+except ImportError:
+    pass
+
 from command_handler import handle_command, handle_exit
 from utils import clear_color, clear_console, draw_border, load_variables, get_message, variables
 from video_player import setup_video_player
